@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>倒楣值檢測</title>
+<style>
+body {
+  margin: 0;
+  background: #111;
+  color: #fff;
+  font-family: "Microsoft JhengHei", sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+}
+video {
+  width: 100%;
+  max-width: 480px;
+  background: #000;
+  border-radius: 8px;
+}
+.choices {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 480px;
+}
+button {
+  padding: 14px 20px;
+  font-size: 16px;
+  background: #333;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+}
+button:hover { background: #555; }
+.result {
+  max-width: 480px;
+  padding: 20px;
+  text-align: center;
+  line-height: 1.7;
+}
+h2 { margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<video id="video" playsinline controls></video>
+<div class="choices" id="choices"></div>
+<div class="result" id="result"></div>
+
+<script>
+const video = document.getElementById('video');
+const choicesDiv = document.getElementById('choices');
+const resultDiv = document.getElementById('result');
+
+// 建立音效物件
+const clickSound = new Audio('click.mp3');
+
+const scenes = {
+  qte1: {
+    video: 'qte1.mp4',
+    choices: [
+      { text: 'A. 繼續撿瓶子（不放手直到成功到手，這才是老錢的堅持）', next: 'qte2' },
+      { text: 'B. 先讓一下（有時候退一步，是為了看清更大的局）', next: 'qte2' }
+    ]
+  },
+  qte2: {
+    video: 'qte2.mp4',
+    choices: [
+      { text: 'A. 繼續回訊息（時間就是金錢，不能浪費）', next: 'qte3' },
+      { text: 'B. 先把手機拿穩（細節決定成敗）', next: 'qte3' }
+    ]
+  },
+  qte3: {
+    video: 'qte3.mp4',
+    choices: [
+      { text: 'A. 用力拉住（真正的領導者從不放手）', next: 'qte4' },
+      { text: 'B. 先鬆一點（適時放手，也是一種智慧）', next: 'qte4' }
+    ]
+  },
+  qte4: {
+    video: 'qte4.mp4',
+    choices: [
+      { text: 'A. 繼續盯著（成功者都是熬出來的）', next: 'qte5' },
+      { text: 'B. 先休息一下（身體是革命的本錢）', next: 'qte5' }
+    ]
+  },
+  qte5: {
+    video: 'qte5.mp4',
+    choices: [
+      { text: 'A. 點進去看看（機會稍縱即逝）', next: 'ending' },
+      { text: 'B. 直接掛掉（真正的老錢不輕易相信陌生人）', next: 'ending' }
+    ]
+  },
+  ending: {
+    ending: true
+  }
+};
+
+let choicesHistory = [];
+
+function playClickSound() {
+  clickSound.currentTime = 0;
+  clickSound.play().catch(e => {
+    console.log('音效播放失敗：', e);
+  });
+}
+
+function playScene(sceneKey) {
+  const scene = scenes[sceneKey];
+  choicesDiv.innerHTML = '';
+  resultDiv.innerHTML = '';
+
+  if (scene.ending) {
+    showEnding();
+    return;
+  }
+
+  video.src = scene.video;
+  video.play();
+
+  video.onended = () => {
+    scene.choices.forEach(choice => {
+      const btn = document.createElement('button');
+      btn.textContent = choice.text;
+      btn.onclick = () => {
+        playClickSound();
+        choicesHistory.push(choice.text);
+        playScene(choice.next);
+      };
+      choicesDiv.appendChild(btn);
+    });
+  };
+}
+
+function showEnding() {
+  video.style.display = 'none';
+  choicesDiv.style.display = 'none';
+
+  resultDiv.innerHTML = `
+    <h2>倒楣值檢測報告</h2>
+    <p>你剛剛經歷了五個高風險情境。</p>
+    <p><strong>對應的保障建議：</strong></p>
+    <ul style="text-align:left; display:inline-block;">
+      <li>QTE1 撿瓶子：意外險（外出受傷、被車撞）</li>
+      <li>QTE2 手機差點掉水：行動裝置保險 / 財物損失險</li>
+      <li>QTE3 牽狗失控：寵物責任險 / 第三人責任險</li>
+      <li>QTE4 深夜盯螢幕：視力保健 / 住院醫療險</li>
+      <li>QTE5 假客服：詐騙損失險 / 個資保護相關保障</li>
+    </ul>
+    <p style="margin-top:20px;">這些看起來很荒謬的小事，其實都是真實會發生的風險。<br>有興趣的話，可以了解一下相關保障內容。</p>
+  `;
+}
+
+playScene('qte1');
+</script>
+</body>
+</html>
